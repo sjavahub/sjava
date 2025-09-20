@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LevelUp Sjava Quiz – Free Play</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #1e3c72, #2a5298);
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 600px;
+      margin: auto;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    }
+    input, select, button {
+      margin: 10px;
+      padding: 10px;
+      font-size: 16px;
+      width: 80%;
+      border-radius: 5px;
+      border: none;
+    }
+    .option {
+      display: block;
+      margin: 10px auto;
+      padding: 10px;
+      background-color: #fff;
+      color: #000;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 80%;
+    }
+    .option:hover {
+      background-color: #ddd;
+    }
+    #feedback, #timer {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    h1, h2 {
+      color: #ffcc00;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="login-container">
+    <h1>LevelUp Sjava Quiz – Free Play</h1>
+    <h2>Register to Begin</h2>
+    <input type="text" id="name" placeholder="Your Name" required />
+    <input type="text" id="phone" placeholder="Cellphone Number" required />
+    <select id="province">
+      <option value="">Choose Your Province</option>
+      <option value="Limpopo">Limpopo</option>
+    </select>
+    <button onclick="startQuiz()">Start Quiz</button>
+  </div>
+
+  <div class="container" id="quiz-container" style="display:none;">
+    <h2 id="province-title"></h2>
+    <div id="question-container"></div>
+    <div id="timer"></div>
+    <div id="feedback"></div>
+  </div>
+
+  <div class="container" id="result-container" style="display:none;">
+    <h2>Quiz Completed</h2>
+    <div id="result"></div>
+    <p id="user-info"></p>
+    <p id="join-count"></p>
+  </div>
+
+  <script>
+    const provinceQuestions = {
+      "Limpopo": [
+        { question: "Capital of Limpopo?", options: ["Polokwane", "Thohoyandou", "Giyani", "Tzaneen"], answer: 0 },
+        { question: "National park in Limpopo?", options: ["Kruger", "Golden Gate", "Addo", "Table Mountain"], answer: 0 },
+        { question: "River in Limpopo?", options: ["Limpopo River", "Orange", "Vaal", "Tugela"], answer: 0 },
+        { question: "Famous fruit in Limpopo?", options: ["Banana", "Mango", "Apple", "Peach"], answer: 1 },
+        { question: "Which university is in Limpopo?", options: ["University of Limpopo", "UCT", "Wits", "Rhodes"], answer: 0 },
+        { question: "Which town is near Kruger Park?", options: ["Phalaborwa", "Kimberley", "Durban", "George"], answer: 0 },
+        { question: "Which language is widely spoken?", options: ["Xitsonga", "Zulu", "Afrikaans", "English"], answer: 0 },
+        { question: "Which mineral is mined in Limpopo?", options: ["Platinum", "Gold", "Diamond", "Coal"], answer: 0 },
+        { question: "Which district is in Limpopo?", options: ["Vhembe", "Cape Winelands", "eThekwini", "Mangaung"], answer: 0 },
+        { question: "Which town is known for citrus?", options: ["Letsitele", "Soweto", "East London", "Welkom"], answer: 0 },
+        { question: "Which border country is near?", options: ["Zimbabwe", "Namibia", "Lesotho", "Botswana"], answer: 0 },
+        { question: "Which dam is in Limpopo?", options: ["Flag Boshielo", "Gariep", "Vaal", "Sterkfontein"], answer: 0 },
+        { question: "Which town is in Mopani?", options: ["Giyani", "Bloemfontein", "Durban", "Cape Town"], answer: 0 },
+        { question: "Which festival is held in Limpopo?", options: ["Marula Festival", "Jazz Fest", "Arts Alive", "Splashy Fen"], answer: 0 },
+        { question: "Which wildlife is common?", options: ["Elephant", "Penguin", "Seal", "Whale"], answer: 0 }
+      ]
+    };
+
+    let currentQuestion = 0;
+    let score = 0;
+    let userName = "";
+    let userPhone = "";
+    let selectedProvince = "";
+    let joinCount = 0;
+    let questions = [];
+    let timer;
+    let timeLeft = 6;
+
+    function startQuiz() {
+      userName = document.getElementById("name").value;
+      userPhone = document.getElementById("phone").value;
+      selectedProvince = document.getElementById("province").value;
+
+      if (!userName || !userPhone || !selectedProvince) {
+        alert("Please fill in all fields and select your province.");
+        return;
+      }
+
+      questions = provinceQuestions[selectedProvince];
+      joinCount++;
+      document.getElementById("login-container").style.display = "none";
+      document.getElementById("quiz-container").style.display = "block";
+      document.getElementById("province-title").textContent = `${selectedProvince} Quiz`;
+      showQuestion();
+    }
+
+    function showQuestion() {
+      clearInterval(timer);
+      timeLeft = 10;
+      document.getElementById("timer").textContent = `Time left: ${timeLeft}s`;
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").textContent = `Time left: ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          document.getElementById("feedback").textContent = "Time's up!";
+          setTimeout(nextQuestion, 1000);
+        }
+      }, 1000);
+
+      const q = questions[currentQuestion];
+      const container = document.getElementById("question-container");
+      container.innerHTML = `<h3>${q.question}</h3>`;
+      document.getElementById("feedback").textContent = "";
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.className = "option";
+        btn.onclick = () => checkAnswer(i);
+        container.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected) {
+      clearInterval(timer);
+      const correct = questions[currentQuestion].answer;
+      if (selected === correct) {
+        score++;
+        document.getElementById("feedback").textContent = "✅ Correct!";
+      } else {
+        document.getElementById("feedback").textContent = `❌ Incorrect! Correct answer: ${questions[currentQuestion].options[correct]}`;
+      }
+      setTimeout(nextQuestion, 1000);
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        document.getElementById("quiz-container").style.display = "none";
+        document.getElementById("result-container").style.display = "block";
+        document.getElementById("result").textContent = `You scored ${score} out of ${questions.length}`;
+        document.getElementById("user-info").textContent = `Name: ${userName}, Cell: ${userPhone}`;
+        document.getElementById("join-count").textContent = `Total Participants This Session: ${joinCount}`;
+      }
+    }
+  </script>
+</body>
+</html>
